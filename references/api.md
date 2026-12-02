@@ -116,8 +116,6 @@ Multimodal reference mode:
 | `input.generate_audio` | no | Boolean. API default is `true` (synchronized audio on). The CLI omits this field unless `--generate-audio` or `--no-audio` is passed. |
 | `input.return_last_frame` | no | Boolean. Return the last frame of the generated video when supported. |
 | `input.web_search` | no | Boolean. Enable web search when supported. |
-| `input.nsfw_checker` | no | Boolean. Enable content checking when supported. |
-| `input.seed` | no | Integer from `0` to `2147483647` for reproducible generation. Omit for a random seed. |
 
 Seedance 2.0 supports text-to-video without media. Three media modes are mutually exclusive: first-frame image-to-video, first+last-frame image-to-video, and multimodal reference generation. The CLI accepts `--input-reference` as a legacy alias for `--first-frame-url`.
 

@@ -107,14 +107,12 @@ with:
     "reference_audio_urls": ["asset://audio-1"],
     "return_last_frame": false,
     "web_search": false,
-    "nsfw_checker": false,
-    "generate_audio": true,
-    "seed": 12345
+    "generate_audio": true
   }
 }
 ```
 
-`first_frame_url` is optional. The CLI still accepts `--input-reference` as a convenience alias, then sends it as `input.first_frame_url`. Do not include `reference_*_urls` in the same request as first/last-frame fields. `generate_audio` is omitted from the request unless explicitly set — the API default is `true` (audio on); pass `--no-audio` (or `--no-generate-audio`) to disable it, `--generate-audio` to force it on. `seed` is an optional integer from 0 to 2147483647 for reproducible generation; it is omitted unless `--seed` is passed.
+`first_frame_url` is optional. The CLI still accepts `--input-reference` as a convenience alias, then sends it as `input.first_frame_url`. Do not include `reference_*_urls` in the same request as first/last-frame fields. `generate_audio` is omitted from the request unless explicitly set — the API default is `true` (audio on); pass `--no-audio` (or `--no-generate-audio`) to disable it, `--generate-audio` to force it on. `seed` and `nsfw_checker` are not part of the current `seedance-2.0` schema; the CLI rejects `--seed` and `--nsfw-checker` locally instead of sending a request the API would reject.
 
 For details, read `references/api.md` and `references/output.md`.
 

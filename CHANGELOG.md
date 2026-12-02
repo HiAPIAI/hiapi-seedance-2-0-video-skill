@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.9 - 2026-12-02
+
+- Fix: the live `seedance-2.0` schema has no `seed` or `nsfw_checker` field and rejects unknown fields (`additionalProperties: false`). 0.1.8 sent `input.seed` / `input.nsfw_checker` when `--seed` / `--nsfw-checker` was passed, so those tasks were rejected. The CLI now stops locally with a clear message instead of sending them.
+- Removed `--seed` and `--nsfw-checker` from the help text and API docs.
+
 ## 0.1.8
 
 - Send the canonical HiAPI model id `seedance-2.0`.

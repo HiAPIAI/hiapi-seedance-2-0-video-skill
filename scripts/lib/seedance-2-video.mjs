@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 
 export const MODEL = "seedance-2.0";
 export const SKILL_ID = "hiapi-seedance-2-0-video";
-export const SKILL_VERSION = "0.1.8";
+export const SKILL_VERSION = "0.1.9";
 export const DEFAULT_BASE_URL = "https://api.hiapi.ai";
 export const DEFAULT_SKILLS_MANIFEST_URL = "https://raw.githubusercontent.com/HiAPIAI/hiapi-skills/main/skills.json";
 export const DEFAULT_SECONDS = "5";
@@ -157,7 +157,11 @@ export function buildVideoPayload({
 
   // Omit generate_audio unless explicitly set so the API default (true) applies.
   if (generateAudio !== undefined) payload.input.generate_audio = normalizeBoolean(generateAudio, "generate_audio");
-  if (seed !== undefined && seed !== null && seed !== "") payload.input.seed = normalizeSeed(seed);
+  if (seed !== undefined && seed !== null && seed !== "") {
+    throw new Error(
+      `${MODEL} on HiAPI does not accept a seed (the API rejects input.seed). Remove --seed and run again.`,
+    );
+  }
 
   if (media.firstFrameUrl) payload.input.first_frame_url = media.firstFrameUrl;
   if (media.lastFrameUrl) payload.input.last_frame_url = media.lastFrameUrl;
@@ -166,7 +170,11 @@ export function buildVideoPayload({
   if (media.referenceAudioUrls.length > 0) payload.input.reference_audio_urls = media.referenceAudioUrls;
   if (returnLastFrame !== undefined) payload.input.return_last_frame = normalizeBoolean(returnLastFrame, "return_last_frame");
   if (webSearch !== undefined) payload.input.web_search = normalizeBoolean(webSearch, "web_search");
-  if (nsfwChecker !== undefined) payload.input.nsfw_checker = normalizeBoolean(nsfwChecker, "nsfw_checker");
+  if (nsfwChecker !== undefined) {
+    throw new Error(
+      `${MODEL} on HiAPI does not accept nsfw_checker (the API rejects input.nsfw_checker). Remove --nsfw-checker and run again.`,
+    );
+  }
 
   // storage is a TOP-LEVEL field (sibling of model/input), per HiAPI Output Storage docs.
   // Only emit it for "persistent"; "temp" is the API default and is left implicit.
@@ -617,10 +625,8 @@ Options:
                               Repeat once per reference audio. Each 2-15s, total <=15s
   --generate-audio             Explicitly enable generated audio (API default: enabled)
   --no-audio                   Disable generated audio (alias: --no-generate-audio)
-  --seed <0-2147483647>        Optional integer seed for reproducible generation
   --return-last-frame          Return the generated video's last frame when supported
   --web-search                 Enable web search when supported
-  --nsfw-checker               Enable content checking when supported
   --output-dir <path>          Default: outputs
   --timeout-minutes <1-120>    Polling limit. Default: 120
   --storage <temp|persistent>  Default: temp (free, expires ~7 days). "persistent"
