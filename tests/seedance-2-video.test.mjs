@@ -32,7 +32,7 @@ test("runtime model and version match the canonical API id and package version",
   );
   assert.equal(MODEL, "seedance-2.0");
   assert.equal(SKILL_VERSION, packageJson.version);
-  assert.equal(SKILL_VERSION, "0.1.8");
+  assert.equal(SKILL_VERSION, "0.1.9");
 });
 
 test("uses a long default poll window and recognizes all terminal failure states", () => {
@@ -152,7 +152,6 @@ test("supports multimodal reference mode with validation durations", () => {
     referenceAudioDurations: [10],
     returnLastFrame: true,
     webSearch: true,
-    nsfwChecker: true,
   });
 
   assert.deepEqual(payload.input.reference_image_urls, ["asset://image-1", "asset://image-2"]);
@@ -160,7 +159,6 @@ test("supports multimodal reference mode with validation durations", () => {
   assert.deepEqual(payload.input.reference_audio_urls, ["asset://audio-1"]);
   assert.equal(payload.input.return_last_frame, true);
   assert.equal(payload.input.web_search, true);
-  assert.equal(payload.input.nsfw_checker, true);
 });
 
 test("keeps base64 data URIs intact in multimodal reference lists", () => {
@@ -309,19 +307,28 @@ test("supports generate_audio tri-state: omitted by default, explicit true/false
   assert.equal(disabled.input.generate_audio, false);
 });
 
-test("supports seed for reproducible generation and validates its range", () => {
-  const payload = buildVideoPayload({
-    prompt: "A repeatable shot",
-    seed: "12345",
-  });
-  assert.equal(payload.input.seed, 12345);
+test("rejects seed and nsfw_checker locally because the live seedance-2.0 schema has neither", () => {
+  assert.throws(() => buildVideoPayload({ prompt: "A repeatable shot", seed: "12345" }), /does not accept a seed/);
+  assert.throws(() => buildVideoPayload({ prompt: "A checked shot", nsfwChecker: true }), /does not accept nsfw_checker/);
 
   const omitted = buildVideoPayload({ prompt: "Random shot" });
   assert.equal("seed" in omitted.input, false);
+  assert.equal("nsfw_checker" in omitted.input, false);
 
-  assert.throws(() => buildVideoPayload({ prompt: "Bad seed", seed: "-1" }), /Unsupported seed/);
-  assert.throws(() => buildVideoPayload({ prompt: "Bad seed", seed: "2147483648" }), /Unsupported seed/);
-  assert.throws(() => buildVideoPayload({ prompt: "Bad seed", seed: "1.5" }), /Unsupported seed/);
+  // Every field the CLI can emit must exist in the live schema (additionalProperties: false).
+  const liveFields = new Set(["aspect_ratio", "duration", "first_frame_url", "generate_audio", "last_frame_url", "prompt", "reference_audio_urls", "reference_image_urls", "reference_video_urls", "resolution", "return_last_frame", "web_search"]);
+  const full = buildVideoPayload({
+    prompt: "Use refs",
+    referenceImageUrls: ["asset://i1"],
+    referenceVideoUrls: ["asset://v1"],
+    referenceVideoDurations: [6],
+    referenceAudioUrls: ["asset://a1"],
+    referenceAudioDurations: [4],
+    returnLastFrame: true,
+    webSearch: true,
+    generateAudio: false,
+  });
+  for (const field of Object.keys(full.input)) assert.ok(liveFields.has(field), `unexpected field ${field}`);
 });
 
 test("parses audio flags and seed from CLI arguments", () => {
